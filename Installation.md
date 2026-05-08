@@ -28,14 +28,3 @@ pip install -e ".[dev]"
 python -m teval --help
 ```
 
-## HPC Installation (Ursa)
-
-On Ursa, load a Python module first:
-```bash
-module load python/3.11
-python -m venv .venv
-source .venv/bin/activate
-pip install -e .
-```
-
-See [Running on HPC](HPC) for Slurm job setup.

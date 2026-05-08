@@ -47,18 +47,3 @@ T-Route .nc files (one per formulation)
 | `config.py` | Pydantic models for the YAML config |
 | `utils.py` | Timer, logging, timing registry |
 | `experimental/` | In-development: performance-weighted mean |
-
-## Key design decisions
-
-**Single dask.compute() pass** — The ensemble NC write and gage-subset extraction are fused into one `dask.compute()` call. This reads each chunk of T-Route data exactly once regardless of how many downstream operations need it.
-
-**Lazy graph construction** — `build_stats()` constructs a fully lazy Dask graph. No data is read from disk until `compute_and_write()` triggers it. Time slicing is applied to the lazy graph before compute, so only the requested period is ever read.
-
-**io/ separation** — File discovery, hydrofabric loading, and observation loading are isolated in `teval.io`. This makes each step independently testable and keeps `workflow.py` focused on compute logic.
-
-## Data flow at CONUS scale
-
-- ~800,000 flowpaths × 17,500 hourly timesteps × 3–4 formulations
-- T-Route files are opened lazily via `xr.open_mfdataset(parallel=True)`
-- Full ensemble NC is written as float32 (~several GB)
-- Only the ~6,700 gage-collocated feature IDs are held in RAM for metrics/viz
